@@ -1,0 +1,183 @@
+Abdulkhabir
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdul Khabir Shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fa;color:#222}
+header{background:#075c35;color:white;padding:22px 12px;text-align:center}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0 0}
+nav{background:#064629;color:white;padding:12px;text-align:center}
+.container{max-width:1000px;margin:auto;padding:16px}
+.hero{background:linear-gradient(120deg,#087b45,#19a66a);padding:30px 20px;border-radius:15px;color:white;text-align:center;margin-bottom:20px}
+.hero h2{font-size:27px;margin:0 0 10px}
+.search{width:100%;padding:13px;border:1px solid #ccc;border-radius:9px;font-size:16px;margin-bottom:18px}
+h2.section{text-align:center;color:#087b45}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.product{background:white;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px #ddd}
+.product .photo{font-size:60px;background:#eaf5ef;padding:15px;border-radius:10px}
+.product h3{font-size:17px}
+.price{color:#087b45;font-weight:bold;font-size:18px}
+button{border:0;background:#087b45;color:white;padding:11px 14px;border-radius:8px;font-size:15px;cursor:pointer}
+.product button{width:100%}
+.cart{background:white;padding:16px;border-radius:12px;margin-top:25px;box-shadow:0 2px 8px #ddd}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #ddd;padding:10px 0}
+.cart-row button{padding:6px 11px}
+.total{text-align:right;font-size:21px;font-weight:bold;color:#087b45}
+input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;margin:7px 0;font-size:15px}
+.order-btn{width:100%;font-size:17px;margin-top:12px}
+footer{background:#064629;color:white;text-align:center;padding:20px;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Abdul Khabir Shop</h1>
+<p>আপনার বিশ্বস্ত অনলাইন শপ 🛍️</p>
+</header>
+
+<nav>🏠 Home | 🛍️ Products | 🛒 Cart</nav>
+
+<div class="container">
+
+<div class="hero">
+<h2>স্বাগতম Abdul Khabir Shop-এ!</h2>
+<p>আপনার পছন্দের পণ্য কিনুন সহজেই।</p>
+</div>
+
+<h2 class="section">আমাদের পণ্যসমূহ</h2>
+<input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন...">
+
+<div class="products" id="products"></div>
+
+<div class="cart" id="cart">
+<h2>🛒 আপনার শপিং কার্ট</h2>
+<div id="cartItems">আপনার কার্ট এখন খালি।</div>
+<p class="total">মোট: ৳<span id="total">0</span></p>
+
+<h2>অর্ডারের তথ্য</h2>
+<input id="customer" placeholder="আপনার নাম">
+<input id="phone" type="tel" placeholder="মোবাইল নম্বর">
+<textarea id="address" rows="3" placeholder="সম্পূর্ণ ঠিকানা"></textarea>
+
+<button class="order-btn" onclick="orderNow()">WhatsApp-এ অর্ডার করুন</button>
+</div>
+</div>
+
+<footer>
+<p>© 2026 Abdul Khabir Shop</p>
+<p>আপনাকে ধন্যবাদ ❤️</p>
+</footer>
+
+<script>
+const products=[
+{id:1,name:"টি-শার্ট",price:350,icon:"👕"},
+{id:2,name:"শার্ট",price:650,icon:"👔"},
+{id:3,name:"জুতা",price:1200,icon:"👟"},
+{id:4,name:"ঘড়ি",price:850,icon:"⌚"},
+{id:5,name:"ব্যাগ",price:700,icon:"🎒"},
+{id:6,name:"সানগ্লাস",price:450,icon:"🕶️"},
+{id:7,name:"হেডফোন",price:950,icon:"🎧"},
+{id:8,name:"মোবাইল",price:12500,icon:"📱"}
+];
+
+let cart=[];
+
+function showProducts(){
+const search=document.getElementById("search").value.toLowerCase();
+const filtered=products.filter(p=>p.name.toLowerCase().includes(search));
+document.getElementById("products").innerHTML=filtered.map(p=>`
+<div class="product">
+<div class="photo">${p.icon}</div>
+<h3>${p.name}</h3>
+<p class="price">৳${p.price}</p>
+<button onclick="addToCart(${p.id})">কার্টে যোগ করুন</button>
+</div>`).join("");
+if(!filtered.length){
+document.getElementById("products").innerHTML="কোনো পণ্য পাওয়া যায়নি।";
+}
+}
+
+function addToCart(id){
+const item=cart.find(p=>p.id===id);
+if(item)item.qty++;
+else cart.push({...products.find(p=>p.id===id),qty:1});
+showCart();
+}
+
+function changeQty(id,amount){
+const item=cart.find(p=>p.id===id);
+if(!item)return;
+item.qty+=amount;
+if(item.qty<=0)cart=cart.filter(p=>p.id!==id);
+showCart();
+}
+
+function showCart(){
+let total=0;
+const box=document.getElementById("cartItems");
+if(!cart.length){
+box.textContent="আপনার কার্ট এখন খালি।";
+}else{
+box.innerHTML=cart.map(p=>{
+total+=p.price*p.qty;
+return `<div class="cart-row">
+<span>${p.icon} ${p.name}<br>৳${p.price} × ${p.qty}</span>
+<span>
+<button onclick="changeQty(${p.id},-1)">−</button>
+<button onclick="changeQty(${p.id},1)">+</button>
+</span>
+</div>`;
+}).join("");
+}
+document.getElementById("total").textContent=total;
+}
+
+function orderNow(){
+const name=document.getElementById("customer").value.trim();
+const phone=document.getElementById("phone").value.trim();
+const address=document.getElementById("address").value.trim();
+
+if(!cart.length){
+alert("আগে কার্টে পণ্য যোগ করুন।");
+return;
+}
+if(!name||!phone||!address){
+alert("নাম, মোবাইল নম্বর ও ঠিকানা পূরণ করুন।");
+return;
+}
+
+// নিজের WhatsApp নম্বর বসান: দেশের কোডসহ, + ছাড়া
+const whatsappNumber="8801XXXXXXXXX";
+
+if(whatsappNumber==="8801XXXXXXXXX"){
+alert("WhatsApp অর্ডার চালু করতে কোডে নিজের নম্বর বসাতে হবে।");
+return;
+}
+
+let message="Abdul Khabir Shop - নতুন অর্ডার\n";
+message+="নাম: "+name+"\n";
+message+="ফোন: "+phone+"\n";
+message+="ঠিকানা: "+address+"\n\n";
+message+="পণ্য:\n";
+
+cart.forEach(p=>{
+message+=p.name+" × "+p.qty+" = ৳"+(p.price*p.qty)+"\n";
+});
+
+message+="\nমোট: ৳"+cart.reduce((sum,p)=>sum+p.price*p.qty,0);
+
+window.open("https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent(message),"_blank");
+}
+
+document.getElementById("search").addEventListener("input",showProducts);
+showProducts();
+showCart();
+</script>
+</body>
+</html>
