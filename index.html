@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার অনলাইন শপ | সরাসরি অর্ডার করুন</title>
+    <style>
+        /* সাধারণ স্টাইল */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        /* হেডার / নেভিগেশন বার */
+        header {
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 20px 5%;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+        header p {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-top: 5px;
+        }
+
+        /* প্রোডাক্ট সেকশন */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            color: #1e293b;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+        .product-card {
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        .product-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background-color: #e2e8f0;
+        }
+        .product-info {
+            padding: 20px;
+            text-align: center;
+        }
+        .product-info h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+        .product-info .price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e11d48;
+            margin-bottom: 15px;
+        }
+        .order-btn {
+            background-color: #0f172a;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            width: 100%;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .order-btn:hover {
+            background-color: #e11d48;
+        }
+
+        /* পেমেন্ট পপ-আপ (Modal) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .close-btn {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .modal-content h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+        .selected-product {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        /* পেমেন্ট মেথড বাটন */
+        .payment-methods {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .pay-option {
+            flex: 1;
+            padding: 10px 5px;
+            text-align: center;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .pay-option.active-bkash { border-color: #e2136e; background: #fce7f3; color: #e2136e; }
+        .pay-option.active-nagad { border-color: #f7941d; background: #ffedd5; color: #c2410c; }
+        .pay-option.active-rocket { border-color: #8c3494; background: #f3e8ff; color: #8c3494; }
+
+        .payment-instruction {
+            background: #fef9c3;
+            border-left: 4px solid #eab308;
+            padding: 10px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        /* ফর্ম ইনপুট */
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .confirm-btn {
+            background-color: #16a34a;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .confirm-btn:hover {
+            background-color: #15803d;
+        }
+
+        /* ফুটার */
+        footer {
+            background-color: #1e293b;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>আমার অনলাইন শপ</h1>
+        <p>সেরা মানের পণ্য | সরাসরি বিকাশ, নগদ ও রকেটে পেমেন্ট করুন</p>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title">আমাদের পণ্যসমূহ</h2>
+        
+        <div class="product-grid">
+            <!-- পণ্য ১ -->
+            <div class="product-card">
+                <img src="https://via.placeholder.com/400x300?text=Smart+Watch" alt="স্মার্ট ওয়াচ">
+                <div class="product-info">
+                    <h3>প্রিমিয়াম স্মার্ট ওয়াচ</h3>
+                    <p class="price">১,২৫০ টাকা</p>
+                    <button class="order-btn" onclick="openOrderModal('প্রিমিয়াম স্মার্ট ওয়াচ', 1250)">অর্ডার করুন</button>
+                </div>
+            </div>
+
+            <!-- পণ্য ২ -->
+            <div class="product-card">
+                <img src="https://via.placeholder.com/400x300?text=Wireless+Earbuds" alt="ইয়ারবাডস">
+                <div class="product-info">
+                    <h3>ওয়্যারলেস ইয়ারবাডস</h3>
+                    <p class="price">৮৫০ টাকা</p>
+                    <button class="order-btn" onclick="openOrderModal('ওয়্যারলেস ইয়ারবাডস', 850)">অর্ডার করুন</button>
+                </div>
+            </div>
+
+            <!-- পণ্য ৩ -->
+            <div class="product-card">
+                <img src="https://via.placeholder.com/400x300?text=Cotton+T-Shirt" alt="টি-শার্ট">
+                <div class="product-info">
+                    <h3>স্টাইলিশ কটন টি-শার্ট</h3>
+                    <p class="price">৪৫০ টাকা</p>
+                    <button class="order-btn" onclick="openOrderModal('স্টাইলিশ কটন টি-শার্ট', 450)">অর্ডার করুন</button>
+                </div>
+            </div>
+
+            <!-- পণ্য ৪ -->
+            <div class="product-card">
+                <img src="https://via.placeholder.com/400x300?text=Leather+Wallet" alt="মানিব্যাগ">
+                <div class="product-info">
+                    <h3>অরিজিনাল লেদার মানিব্যাগ</h3>
+                    <p class="price">৬০০ টাকা</p>
+                    <button class="order-btn" onclick="openOrderModal('অরিজিনাল লেদার মানিব্যাগ', 600)">অর্ডার করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- অর্ডার ও পেমেন্ট পপ-আপ ফর্ম -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2>অর্ডার কনফার্ম করুন</h2>
+            
+            <div class="selected-product">
+                <strong>পণ্য:</strong> <span id="prodName"></span><br>
+                <strong>মূল্য:</strong> <span id="prodPrice"></span> টাকা
+            </div>
+
+            <label style="font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px;">পেমেন্ট মেথড সিলেক্ট করুন:</label>
+            <div class="payment-methods">
+                <div class="pay-option" id="btn-bkash" onclick="selectPayment('bkash')">bKash</div>
+                <div class="pay-option" id="btn-nagad" onclick="selectPayment('nagad')">Nagad</div>
+                <div class="pay-option" id="btn-rocket" onclick="selectPayment('rocket')">Rocket</div>
+            </div>
+
+            <div id="payInstruction" class="payment-instruction"></div>
+
+            <form id="orderForm" onsubmit="submitOrder(event)">
+                <input type="hidden" id="selectedMethod" required>
+                
+                <div class="form-group">
+                    <label>আপনার নাম:</label>
+                    <input type="text" id="custName" placeholder="সম্পূর্ণ নাম লিখুন" required
